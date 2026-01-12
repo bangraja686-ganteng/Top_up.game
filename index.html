@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>RAJA STORE TOP UP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#000;
+  color:#fff;
+}
+header{
+  background:linear-gradient(45deg,#d4af37,#ffeb3b);
+  color:#000;
+  padding:15px;
+  text-align:center;
+  font-size:24px;
+  font-weight:900;
+  box-shadow:0 0 25px gold;
+}
+.container{padding:15px}
+.games,.items{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:10px;
+}
+.card{
+  background:#111;
+  border:2px solid gold;
+  border-radius:12px;
+  padding:12px;
+  text-align:center;
+  cursor:pointer;
+  box-shadow:0 0 12px gold;
+}
+.card:hover{background:#222}
+#detail,#history{
+  margin-top:15px;
+  border:2px solid gold;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 0 18px gold;
+}
+input,button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+}
+button{
+  background:gold;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#ffeb3b}
+.rek{
+  font-size:18px;
+  font-weight:900;
+  color:#ffeb3b;
+  text-shadow:0 0 10px gold;
+}
+hr{border:1px solid gold;margin:12px 0}
+small{color:#ccc}
+</style>
+</head>
+
+<body>
+
+<header>RAJA STORE • TOP UP GAME</header>
+
+<div class="container">
+
+<h3>Pilih Game</h3>
+<div class="games" id="games"></div>
+
+<h3>Pilih Diamond / UC</h3>
+<div class="items" id="items"></div>
+
+<div id="detail" style="display:none">
+  <h3>Detail Order</h3>
+  <div id="dGame"></div>
+  <div id="dItem"></div>
+  <div id="dPrice"></div>
+
+  <hr>
+  <b>💳 TRANSFER KE:</b>
+  <div class="rek">DANA : 082274006727</div>
+  <div class="rek">BSI  : 7286108387</div>
+  <div class="rek">a.n Raja Aulia</div>
+
+  <hr>
+  <input id="nama" placeholder="Nama Pengirim">
+  <input id="idgame" type="number" placeholder="ID Game (ANGKA SAJA)">
+  <label>Upload Bukti Pembayaran</label>
+  <input type="file" accept="image/*">
+
+  <button onclick="order()">ORDER VIA WHATSAPP</button>
+</div>
+
+<div id="history">
+  <h3>📜 Riwayat Transaksi</h3>
+  <div id="listHistory"><small>Belum ada transaksi</small></div>
+</div>
+
+</div>
+
+<script>
+const adminWA = "6283153033854";
+
+const data = {
+  "Free Fire":[
+    "70 DM|10000","100 DM|14000","140 DM|20000","210 DM|30000","355 DM|48000",
+    "500 DM|67000","720 DM|95000","1000 DM|130000","1450 DM|185000","2000 DM|250000",
+    "3000 DM|370000","4000 DM|480000","5000 DM|600000","7000 DM|820000","10000 DM|1150000"
+  ],
+  "Mobile Legends":[
+    "86 DM|20000","172 DM|40000","257 DM|60000","344 DM|80000","429 DM|100000",
+    "514 DM|120000","706 DM|160000","878 DM|195000","1050 DM|230000","1412 DM|300000",
+    "2195 DM|460000","2901 DM|600000","3688 DM|750000","5532 DM|1100000","9288 DM|1800000"
+  ],
+  "PUBG Mobile":[
+    "60 UC|15000","120 UC|30000","180 UC|45000","325 UC|75000","660 UC|145000",
+    "985 UC|215000","1320 UC|280000","1800 UC|380000","2460 UC|520000",
+    "3850 UC|800000","8100 UC|1600000","16200 UC|3100000","24300 UC|4600000","32400 UC|6100000","40500 UC|7600000"
+  ],
+  "Genshin Impact":[
+    "60 GC|15000","300 GC|75000","980 GC|230000","1980 GC|460000","3280 GC|750000",
+    "6480 GC|1500000","12960 GC|2950000","19440 GC|4400000","25920 GC|5800000",
+    "32400 GC|7200000","38880 GC|8600000","45360 GC|10000000","51840 GC|11400000","58320 GC|12800000","64800 GC|14200000"
+  ],
+  "COD Mobile":[
+    "80 CP|15000","160 CP|30000","240 CP|45000","420 CP|75000","880 CP|150000",
+    "1320 CP|220000","1760 CP|290000","2640 CP|430000","3520 CP|560000",
+    "5280 CP|820000","7040 CP|1080000","8800 CP|1350000","10560 CP|1620000","14080 CP|2150000","17600 CP|2700000"
+  ],
+  "Valorant":[
+    "125 VP|15000","420 VP|50000","700 VP|80000","1375 VP|150000","2400 VP|260000",
+    "4000 VP|420000","8150 VP|850000","16200 VP|1650000","24000 VP|2450000",
+    "32000 VP|3250000","40000 VP|4050000","48000 VP|4850000","56000 VP|5650000","64000 VP|6450000","80000 VP|8050000"
+  ]
+};
+
+let cGame="", cItem="", cPrice="";
+
+const gamesDiv = document.getElementById("games");
+const itemsDiv = document.getElementById("items");
+
+Object.keys(data).forEach(game=>{
+  gamesDiv.innerHTML += `<div class="card" onclick="loadGame('${game}')">${game}</div>`;
+});
+
+function loadGame(game){
+  cGame = game;
+  itemsDiv.innerHTML = "";
+  document.getElementById("detail").style.display="none";
+  data[game].forEach(x=>{
+    const [item,price] = x.split("|");
+    itemsDiv.innerHTML += `<div class="card" onclick="selectItem('${item}','${price}')">${item}</div>`;
+  });
+}
+
+function selectItem(item,price){
+  cItem = item;
+  cPrice = price;
+  document.getElementById("detail").style.display="block";
+  dGame.innerText = "Game : " + cGame;
+  dItem.innerText = "Item : " + cItem;
+  dPrice.innerText = "Harga : Rp " + Number(cPrice).toLocaleString();
+}
+
+function order(){
+  const nama = document.getElementById("nama").value;
+  const id   = document.getElementById("idgame").value;
+
+  if(nama === "" || id === ""){
+    alert("Nama pengirim & ID game wajib diisi!");
+    return;
+  }
+
+  let history = JSON.parse(localStorage.getItem("history") || "[]");
+  history.unshift(`${nama} | ${cGame} | ${cItem} | Rp ${Number(cPrice).toLocaleString()}`);
+  localStorage.setItem("history", JSON.stringify(history));
+  renderHistory();
+
+  const pesan =
+`ORDER TOP UP GAME
+
+Nama Pengirim : ${nama}
+Game          : ${cGame}
+Item          : ${cItem}
+ID Game       : ${id}
+Harga         : Rp ${Number(cPrice).toLocaleString()}
+Status        : LUNAS`;
+
+  window.open(`https://wa.me/${adminWA}?text=${encodeURIComponent(pesan)}`,"_blank");
+}
+
+function renderHistory(){
+  const list = document.getElementById("listHistory");
+  const dataH = JSON.parse(localStorage.getItem("history") || "[]");
+  list.innerHTML = dataH.length
+    ? dataH.map(x=>`<small>• ${x}</small><br>`).join("")
+    : "<small>Belum ada transaksi</small>";
+}
+renderHistory();
+</script>
+
+</body>
+</html>
